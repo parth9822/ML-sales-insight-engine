@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Sales Insight Engine</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <div class="logo-icon"><i data-lucide="brain-circuit"></i></div>
+                <div class="logo-text">
+                    <h1>InsightEngine</h1>
+                    <span>ML Sales Intelligence</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#dashboard" class="nav-item active" id="nav-dashboard">
+                    <i data-lucide="layout-dashboard"></i> <span>Dashboard</span>
+                </a>
+                <a href="#pipeline" class="nav-item" id="nav-pipeline">
+                    <i data-lucide="layers"></i> <span>Active Pipeline</span>
+                </a>
+                <a href="#sandbox" class="nav-item" id="nav-sandbox">
+                    <i data-lucide="beaker"></i> <span>ML Sandbox</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="model-badge">
+                    <div class="badge-dot pulse"></div>
+                    <span>FastAPI & XGBoost Deployed</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="app-header">
+                <div class="header-title">
+                    <h2>Sales Analytics Command Center</h2>
+                    <p>Real-time opportunity risk assessment & predictive forecasting</p>
+                </div>
+                <div class="header-actions">
+                    <div class="date-display" id="current-date">
+                        <i data-lucide="calendar"></i>
+                        <span>Monday, June 8, 2026</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard View -->
+            <div class="view-pane" id="view-dashboard">
+                <!-- KPI Scorecard Row -->
+                <section class="kpi-grid">
+                    <div class="kpi-card" id="kpi-pipeline">
+                        <div class="kpi-icon color-blue"><i data-lucide="trending-up"></i></div>
+                        <div class="kpi-content">
+                            <h3>Total Pipeline</h3>
+                            <p class="kpi-value" id="val-pipeline">$0.00</p>
+                            <span class="kpi-subtext">Active open opportunity values</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card" id="kpi-forecast">
+                        <div class="kpi-icon color-purple"><i data-lucide="badge-dollar-sign"></i></div>
+                        <div class="kpi-content">
+                            <h3>ML Revenue Forecast</h3>
+                            <p class="kpi-value" id="val-forecast">$0.00</p>
+                            <span class="kpi-subtext">Expected value (contract * win prob)</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card" id="kpi-winrate">
+                        <div class="kpi-icon color-green"><i data-lucide="pie-chart"></i></div>
+                        <div class="kpi-content">
+                            <h3>Avg Close Probability</h3>
+                            <p class="kpi-value" id="val-winrate">0.0%</p>
+                            <span class="kpi-subtext">XGBoost prediction average</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card" id="kpi-anomalies">
+                        <div class="kpi-icon color-orange"><i data-lucide="alert-triangle"></i></div>
+                        <div class="kpi-content">
+                            <h3>Anomaly Risk Alerts</h3>
+                            <p class="kpi-value text-warning" id="val-anomalies">0</p>
+                            <span class="kpi-subtext">Deals exceeding Z-score bounds</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Analytics Charts Row -->
+                <section class="chart-row">
+                    <div class="chart-container large-chart">
+                        <div class="chart-header">
+                            <h4>Expected Revenue Forecast vs. target</h4>
+                            <span class="chart-subtitle">RF predicted billing monthly bucket vs historical baseline goals</span>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="chart-forecast"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container small-chart">
+                        <div class="chart-header">
+                            <h4>Pipeline Stage Funnel</h4>
+                            <span class="chart-subtitle">Opportunities split by sales process stage</span>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="chart-funnel"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="chart-row">
+                    <div class="chart-container half-chart">
+                        <div class="chart-header">
+                            <h4>Close Probability by Industry</h4>
+                            <span class="chart-subtitle">Volume and ML win probability correlation</span>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="chart-industry"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Anomaly Feed / Priority Focus -->
+                    <div class="chart-container half-chart">
+                        <div class="chart-header">
+                            <h4>Urgent Anomaly Alerts</h4>
+                            <span class="chart-subtitle">Z-score detected deviations requiring attention</span>
+                        </div>
+                        <div class="anomaly-feed-container" id="anomaly-feed">
+                            <!-- Populated dynamically -->
+                            <div class="empty-feed">Loading pipeline risk alerts...</div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Pipeline View -->
+            <div class="view-pane hidden" id="view-pipeline">
+                <div class="data-table-container">
+                    <div class="table-toolbar">
+                        <div class="search-box">
+                            <i data-lucide="search"></i>
+                            <input type="text" id="pipeline-search" placeholder="Search opportunities, reps...">
+                        </div>
+                        <div class="filter-actions">
+                            <button class="filter-btn active" data-filter="all">All Deals</button>
+                            <button class="filter-btn" data-filter="Negotiation">Negotiation</button>
+                            <button class="filter-btn" data-filter="Proposal">Proposal</button>
+                            <button class="filter-btn" data-filter="anomalous"><i data-lucide="shield-alert"></i> Anomalies</button>
+                        </div>
+                    </div>
+                    
+                    <div class="table-wrapper">
+                        <table class="premium-table" id="opportunities-table">
+                            <thead>
+                                <tr>
+                                    <th>Opportunity</th>
+                                    <th>Account Tier</th>
+                                    <th>Sales Rep</th>
+                                    <th>Deal Value</th>
+                                    <th>Win Prob (XGBoost)</th>
+                                    <th>Status</th>
+                                    <th>Next-Best-Action</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="opportunities-tbody">
+                                <!-- Populated dynamically -->
+                                <tr>
+                                    <td colspan="8" class="loading-cell">Loading opportunity records from database...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ML Sandbox View -->
+            <div class="view-pane hidden" id="view-sandbox">
+                <div class="sandbox-container">
+                    <!-- Left: Interactive Form -->
+                    <div class="sandbox-panel form-panel">
+                        <div class="panel-header">
+                            <h3><i data-lucide="beaker"></i> Opportunity Parameter Tuning</h3>
+                            <p>Manually simulate deals to obtain real-time close probability and next-best-actions</p>
+                        </div>
+                        <form id="sandbox-form" class="sandbox-form">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="sb-name">Opportunity Name</label>
+                                    <input type="text" id="sb-name" required value="Enterprise Integration - Retail Partners">
+                                </div>
+                                <div class="form-group">
+                                    <label for="sb-rep">Sales Representative</label>
+                                    <select id="sb-rep">
+                                        <option value="Emma Vance">Emma Vance (Win Bias: +25%)</option>
+                                        <option value="Alice Thorne">Alice Thorne (Win Bias: +10%)</option>
+                                        <option value="Bob Jenkins">Bob Jenkins (Win Bias: -5%)</option>
+                                        <option value="Charlie Miller">Charlie Miller (Win Bias: -15%)</option>
+                                        <option value="David Vance">David Vance (Win Bias: -25%)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="sb-industry">Industry Sector</label>
+                                    <select id="sb-industry">
+                                        <option value="Technology">Technology</option>
+                                        <option value="Healthcare">Healthcare</option>
+                                        <option value="Finance">Finance</option>
+                                        <option value="Manufacturing">Manufacturing</option>
+                                        <option value="Retail">Retail</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="sb-tier">Account Tier</label>
+                                    <select id="sb-tier">
+                                        <option value="Enterprise">Enterprise</option>
+                                        <option value="Mid-Market" selected>Mid-Market</option>
+                                        <option value="SMB">SMB</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="sb-value">Deal Value ($)</label>
+                                    <input type="number" id="sb-value" required value="125000" min="1000" step="5000">
+                                </div>
+                                <div class="form-group">
+                                    <label for="sb-discount">Proposed Discount (%)</label>
+                                    <input type="number" id="sb-discount" required value="10" min="0" max="100" step="1">
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="sb-age">Deal Age (Days)</label>
+                                    <input type="number" id="sb-age" required value="45" min="1">
+                                </div>
+                                <div class="form-group">
+                                    <label for="sb-interactions">Client Interactions</label>
+                                    <input type="number" id="sb-interactions" required value="15" min="0">
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="sb-recency">Days Since Last Contact</label>
+                                    <input type="number" id="sb-recency" required value="3" min="0">
+                                </div>
+                                <div class="form-group">
+                                    <label for="sb-stage">Current Stage</label>
+                                    <select id="sb-stage">
+                                        <option value="Discovery">Discovery</option>
+                                        <option value="Qualification">Qualification</option>
+                                        <option value="Proposal" selected>Proposal</option>
+                                        <option value="Negotiation">Negotiation</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <button type="submit" class="primary-btn">
+                                <i data-lucide="cpu"></i> <span>Execute ML Predictor</span>
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <!-- Right: ML Inference Results -->
+                    <div class="sandbox-panel results-panel" id="sandbox-results">
+                        <div class="results-empty">
+                            <i data-lucide="shield-question"></i>
+                            <h4>Ready for Prediction</h4>
+                            <p>Configure parameters on the left and execute the model to inspect details.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Opportunity Details Modal -->
+    <div class="modal-backdrop hidden" id="opportunity-modal">
+        <div class="detail-modal">
+            <button class="modal-close" id="modal-close-btn"><i data-lucide="x"></i></button>
+            <div id="modal-content">
+                <!-- Loaded dynamically -->
+            </div>
+        </div>
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>
